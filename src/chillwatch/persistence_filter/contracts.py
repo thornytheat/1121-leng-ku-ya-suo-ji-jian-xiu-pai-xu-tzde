@@ -45,6 +45,20 @@ class TimedAlarm:
     eligible: bool
     reason: str
     duty: str
+    review_channels: tuple[str, ...] = ()
+    evidence_basis: str | None = None
+
+
+def _review_channels(values) -> tuple[str, ...]:
+    channels = values.get('review_channels') or ()
+    if not isinstance(channels, (list, tuple)):
+        raise InvalidRow('persistence_filter.review_channels', 'EXPECTED_LIST')
+    resolved = []
+    for channel in channels:
+        if not isinstance(channel, str) or not channel.strip():
+            raise InvalidRow('persistence_filter.review_channels', 'EXPECTED_NONEMPTY_TEXT')
+        resolved.append(channel.strip())
+    return tuple(sorted(set(resolved)))
 
 
 def parse(values: Mapping[str, Any]) -> TimedAlarm:
@@ -56,6 +70,9 @@ def parse(values: Mapping[str, Any]) -> TimedAlarm:
     eligible = flag(values, 'eligible', 'persistence_filter.eligible')
     reason = text(values, 'reason', 'persistence_filter.reason')
     duty = text(values, 'duty', 'persistence_filter.duty')
+    basis = values.get('evidence_basis')
+    if basis is not None and (not isinstance(basis, str) or not basis.strip()):
+        raise InvalidRow('persistence_filter.evidence_basis', 'EXPECTED_NONEMPTY_TEXT')
     return TimedAlarm(
         unit=unit,
         minute=minute,
@@ -63,4 +80,6 @@ def parse(values: Mapping[str, Any]) -> TimedAlarm:
         eligible=eligible,
         reason=reason,
         duty=duty,
+        review_channels=_review_channels(values),
+        evidence_basis=basis.strip() if isinstance(basis, str) else None,
     )

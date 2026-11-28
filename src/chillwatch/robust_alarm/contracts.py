@@ -54,6 +54,7 @@ class AlarmMeasure:
     pressure_kpa: float
     vibration: float
     defrost: bool
+    vibration_scale: str = 'mm/s'
 
 
 def parse(values: Mapping[str, Any]) -> AlarmMeasure:
@@ -62,7 +63,8 @@ def parse(values: Mapping[str, Any]) -> AlarmMeasure:
     unit = text(values, 'unit', 'robust_alarm.unit')
     minute = integer(values, 'minute', 0, 10000000, 'robust_alarm.minute')
     pressure_kpa = number(values, 'pressure_kpa', 0, 2200, 'robust_alarm.pressure_kpa')
-    vibration = number(values, 'vibration', 0, 60, 'robust_alarm.vibration')
+    vibration = number(values, 'vibration', 0, 100000, 'robust_alarm.vibration')
+    vibration_scale = text(values, 'vibration_scale', 'robust_alarm.vibration_scale') if values.get('vibration_scale') is not None else 'mm/s'
     defrost = flag(values, 'defrost', 'robust_alarm.defrost')
     return AlarmMeasure(
         unit=unit,
@@ -70,4 +72,5 @@ def parse(values: Mapping[str, Any]) -> AlarmMeasure:
         pressure_kpa=pressure_kpa,
         vibration=vibration,
         defrost=defrost,
+        vibration_scale=vibration_scale,
     )

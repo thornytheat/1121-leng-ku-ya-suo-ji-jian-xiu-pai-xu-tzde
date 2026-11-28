@@ -126,7 +126,7 @@
       "reported": 551,
       "pressure": 1008,
       "scale": "kPa",
-      "vibration": 2.69,
+      "vibration": 3.46,
       "defrost": false,
       "revision": 1
     },
@@ -136,7 +136,7 @@
       "reported": 562,
       "pressure": 1008,
       "scale": "kPa",
-      "vibration": 2.69,
+      "vibration": 3.47,
       "defrost": false,
       "revision": 1
     },
@@ -146,7 +146,7 @@
       "reported": 571,
       "pressure": 1008,
       "scale": "kPa",
-      "vibration": 2.69,
+      "vibration": 3.46,
       "defrost": false,
       "revision": 1
     },
@@ -156,7 +156,7 @@
       "reported": 582,
       "pressure": 1008,
       "scale": "kPa",
-      "vibration": 2.69,
+      "vibration": 3.45,
       "defrost": false,
       "revision": 1
     },
@@ -166,7 +166,7 @@
       "reported": 551,
       "pressure": 1020,
       "scale": "kPa",
-      "vibration": 2.89,
+      "vibration": 4.6,
       "defrost": false,
       "revision": 1
     },
@@ -186,7 +186,7 @@
       "reported": 571,
       "pressure": 1020,
       "scale": "kPa",
-      "vibration": 4.61,
+      "vibration": 4.62,
       "defrost": false,
       "revision": 1
     },
@@ -327,24 +327,24 @@
       "pressure": 1068,
       "scale": "kPa",
       "vibration": 3.27,
-      "defrost": false,
+      "defrost": true,
       "revision": 1
     },
     {
       "unit": "F-09",
       "minute": 560,
       "reported": 562,
-      "pressure": 1068,
+      "pressure": 1000,
       "scale": "kPa",
       "vibration": 3.27,
-      "defrost": true,
+      "defrost": false,
       "revision": 1
     },
     {
       "unit": "F-09",
       "minute": 570,
       "reported": 571,
-      "pressure": 1068,
+      "pressure": 980,
       "scale": "kPa",
       "vibration": 3.27,
       "defrost": false,
@@ -354,10 +354,10 @@
       "unit": "F-09",
       "minute": 580,
       "reported": 582,
-      "pressure": 1068,
+      "pressure": 960,
       "scale": "kPa",
       "vibration": 3.27,
-      "defrost": true,
+      "defrost": false,
       "revision": 1
     },
     {
@@ -386,9 +386,10 @@
       "reported": 571,
       "pressure": 995,
       "scale": "kPa",
-      "vibration": 3.47,
+      "vibration": 3470,
       "defrost": false,
-      "revision": 1
+      "revision": 1,
+      "vibration_scale": "um/s"
     },
     {
       "unit": "F-10",
@@ -406,7 +407,7 @@
       "reported": 551,
       "pressure": 1092,
       "scale": "kPa",
-      "vibration": 3.6700000000000004,
+      "vibration": 5.38,
       "defrost": false,
       "revision": 1
     },
@@ -416,7 +417,7 @@
       "reported": 562,
       "pressure": 1092,
       "scale": "kPa",
-      "vibration": 5.390000000000001,
+      "vibration": 5.39,
       "defrost": false,
       "revision": 1
     },
@@ -426,7 +427,7 @@
       "reported": 571,
       "pressure": 1092,
       "scale": "kPa",
-      "vibration": 5.390000000000001,
+      "vibration": 5.4,
       "defrost": false,
       "revision": 1
     },
@@ -436,7 +437,7 @@
       "reported": 582,
       "pressure": 1092,
       "scale": "kPa",
-      "vibration": 5.390000000000001,
+      "vibration": 5.39,
       "defrost": false,
       "revision": 1
     },
@@ -446,7 +447,7 @@
       "reported": 551,
       "pressure": 1104,
       "scale": "kPa",
-      "vibration": 3.66,
+      "vibration": 3.8,
       "defrost": false,
       "revision": 1
     },
@@ -456,7 +457,7 @@
       "reported": 562,
       "pressure": 1104,
       "scale": "kPa",
-      "vibration": 3.66,
+      "vibration": 4.1,
       "defrost": false,
       "revision": 1
     },
@@ -466,7 +467,7 @@
       "reported": 571,
       "pressure": 1104,
       "scale": "kPa",
-      "vibration": 3.66,
+      "vibration": 4.55,
       "defrost": false,
       "revision": 1
     },
@@ -476,7 +477,7 @@
       "reported": 582,
       "pressure": 1104,
       "scale": "kPa",
-      "vibration": 3.66,
+      "vibration": 5.05,
       "defrost": false,
       "revision": 1
     },
@@ -1819,6 +1820,249 @@
       "inspected": true,
       "confirmed": true,
       "measured": 412
+    }
+  ],
+  "meter_changes": [
+    {
+      "unit": "F-04",
+      "channel": "vibration",
+      "at": 540,
+      "old_meter": "VIB-A-04",
+      "new_meter": "VIB-B-04"
+    },
+    {
+      "unit": "F-05",
+      "channel": "vibration",
+      "at": 536,
+      "old_meter": "VIB-A-05",
+      "new_meter": "VIB-B-05"
+    },
+    {
+      "unit": "F-09",
+      "channel": "vibration",
+      "at": 540,
+      "old_meter": "VIB-A-09",
+      "new_meter": "VIB-B-09"
+    },
+    {
+      "unit": "F-11",
+      "channel": "vibration",
+      "at": 540,
+      "old_meter": "VIB-A-11",
+      "new_meter": "VIB-B-11"
+    },
+    {
+      "unit": "F-12",
+      "channel": "vibration",
+      "at": 538,
+      "old_meter": "VIB-A-12",
+      "new_meter": "VIB-B-12"
+    }
+  ],
+  "calibrations": [
+    {
+      "unit": "F-04",
+      "channel": "vibration",
+      "recorded": 548,
+      "revision": 1,
+      "old_meter": "VIB-A-04",
+      "new_meter": "VIB-B-04",
+      "overlap": [
+        {
+          "minute": 541,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 2.6,
+          "new": 3.46,
+          "defrost": false
+        },
+        {
+          "minute": 543,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 2.65,
+          "new": 3.5,
+          "defrost": false
+        },
+        {
+          "minute": 545,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 2.58,
+          "new": 3.43,
+          "defrost": false
+        }
+      ]
+    },
+    {
+      "unit": "F-05",
+      "channel": "vibration",
+      "recorded": 552,
+      "revision": 1,
+      "old_meter": "VIB-A-05",
+      "new_meter": "VIB-B-05",
+      "overlap": [
+        {
+          "minute": 539,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 2.88,
+          "new": 4.76,
+          "defrost": false
+        },
+        {
+          "minute": 541,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 2.94,
+          "new": 4.82,
+          "defrost": false
+        },
+        {
+          "minute": 543,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 2.9,
+          "new": 4.78,
+          "defrost": false
+        },
+        {
+          "minute": 545,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 2.86,
+          "new": 4.74,
+          "defrost": false
+        }
+      ]
+    },
+    {
+      "unit": "F-05",
+      "channel": "vibration",
+      "recorded": 602,
+      "revision": 2,
+      "old_meter": "VIB-A-05",
+      "new_meter": "VIB-B-05",
+      "overlap": [
+        {
+          "minute": 549,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 2.9,
+          "new": 2.91,
+          "defrost": false
+        },
+        {
+          "minute": 551,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 2.86,
+          "new": 2.88,
+          "defrost": false
+        },
+        {
+          "minute": 553,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 2.92,
+          "new": 2.93,
+          "defrost": false
+        }
+      ]
+    },
+    {
+      "unit": "F-09",
+      "channel": "vibration",
+      "recorded": 555,
+      "revision": 1,
+      "old_meter": "VIB-A-09",
+      "new_meter": "VIB-B-09",
+      "overlap": [
+        {
+          "minute": 541,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 3.24,
+          "new": 4.1,
+          "defrost": false
+        },
+        {
+          "minute": 545,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 3.28,
+          "new": 4.14,
+          "defrost": false
+        }
+      ]
+    },
+    {
+      "unit": "F-11",
+      "channel": "vibration",
+      "recorded": 550,
+      "revision": 1,
+      "old_meter": "VIB-A-11",
+      "new_meter": "VIB-B-11",
+      "overlap": [
+        {
+          "minute": 541,
+          "duty": "接班巡查",
+          "condition": "LOAD=70%|SUCTION=18C",
+          "old": 3.48,
+          "new": 5.3,
+          "defrost": false
+        },
+        {
+          "minute": 544,
+          "duty": "接班巡查",
+          "condition": "LOAD=55%|SUCTION=20C",
+          "old": 3.5,
+          "new": 5.32,
+          "defrost": false
+        }
+      ]
+    },
+    {
+      "unit": "F-12",
+      "channel": "vibration",
+      "recorded": 552,
+      "revision": 1,
+      "old_meter": "VIB-A-12",
+      "new_meter": "VIB-B-12",
+      "overlap": [
+        {
+          "minute": 539,
+          "duty": "接班巡查",
+          "condition": "LOAD=74%",
+          "old": 3.52,
+          "new": 3.62,
+          "defrost": false
+        },
+        {
+          "minute": 541,
+          "duty": "接班巡查",
+          "condition": "LOAD=74%",
+          "old": 3.58,
+          "new": 3.7,
+          "defrost": false
+        },
+        {
+          "minute": 543,
+          "duty": "接班巡查",
+          "condition": "LOAD=74%",
+          "old": 3.55,
+          "new": 3.66,
+          "defrost": false
+        },
+        {
+          "minute": 545,
+          "duty": "接班巡查",
+          "condition": "LOAD=74%",
+          "old": 3.5,
+          "new": 3.6,
+          "defrost": false
+        }
+      ]
     }
   ]
 }

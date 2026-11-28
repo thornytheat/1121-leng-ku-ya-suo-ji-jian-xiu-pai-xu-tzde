@@ -5,15 +5,10 @@ from .contracts import MeterReading
 from collections import defaultdict
 from dataclasses import asdict
 
+from ..scales import pressure_kpa, vibration_mm_s
 
-def pressure_kpa(value, scale):
-    if scale == 'kPa':
-        return value
-    if scale == 'bar':
-        return value * 100
-    if scale == 'MPa':
-        return value * 1000
-    raise ValueError('PRESSURE_UNIT_UNKNOWN')
+
+__all__ = ['calculate', 'packet_rejection', 'pressure_kpa', 'resolve_packet', 'vibration_mm_s']
 
 
 def packet_rejection(reading, cutoff):
@@ -21,7 +16,11 @@ def packet_rejection(reading, cutoff):
         return 'AFTER_HANDOFF'
     if reading.reported < reading.minute:
         return 'CLOCK_INVERTED'
-    if reading.vibration > 60:
+    try:
+        vibration = vibration_mm_s(reading.vibration, reading.vibration_scale)
+    except ValueError:
+        return 'UNIT_UNSUPPORTED'
+    if not 0 <= vibration <= 60:
         return 'SENSOR_SATURATION'
     try:
         pressure = pressure_kpa(reading.pressure, reading.scale)
@@ -35,8 +34,11 @@ def packet_rejection(reading, cutoff):
 def resolve_packet(group):
     latest = max(item.revision for item in group)
     revisions = [item for item in group if item.revision == latest]
+    # 指纹用归一化后的读数，同一物理量写成不同单位不算冲突。
     fingerprints = {
-        (round(pressure_kpa(item.pressure, item.scale), 8), item.vibration, item.defrost)
+        (round(pressure_kpa(item.pressure, item.scale), 8),
+         round(vibration_mm_s(item.vibration, item.vibration_scale), 8),
+         item.defrost)
         for item in revisions
     }
     if len(fingerprints) > 1:
@@ -46,9 +48,11 @@ def resolve_packet(group):
 
 
 def evidence(reading, status, reason, superseded=0):
+    accepted = status == 'accepted'
     return {
         **asdict(reading),
-        'pressure_kpa': pressure_kpa(reading.pressure, reading.scale) if status == 'accepted' else None,
+        'pressure_kpa': pressure_kpa(reading.pressure, reading.scale) if accepted else None,
+        'vibration_mm_s': vibration_mm_s(reading.vibration, reading.vibration_scale) if accepted else None,
         'status': status,
         'reason': reason,
         'superseded': superseded,

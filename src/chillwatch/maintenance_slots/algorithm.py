@@ -41,6 +41,8 @@ def requires_only_observation(row):
         return None
     if row.driver == 'DOMAIN_REVIEW':
         return 'MANUAL_GAUGE_CHECK'
+    if row.driver == 'SWAP_BIAS_REVIEW':
+        return 'SWAP_BIAS_REVIEW'
     return 'PERSISTENCE_NOT_CONFIRMED'
 
 

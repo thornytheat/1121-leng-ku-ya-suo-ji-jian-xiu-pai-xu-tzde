@@ -36,4 +36,12 @@ def evaluate(rows: Iterable[Mapping[str, Any]], **options) -> dict:
     }
 
 
-from .threshold_replay import compare_operating_points
+from .threshold_replay import compare_operating_points  # noqa: E402
+from .meter_swap import assess  # noqa: E402,F401
+from .meter_swap import evidence_rows as swap_evidence_rows  # noqa: E402,F401
+from .meter_swap import evidence_rows as evidence_rows  # noqa: E402,F401
+from .meter_swap import ledger_rows as swap_ledger_rows  # noqa: E402,F401
+from .meter_swap import sample_rows as swap_sample_rows  # noqa: E402,F401
+from .meter_swap import sample_rows  # noqa: E402,F401
+from .meter_swap import counterfactual as swap_counterfactual  # noqa: E402,F401
+from .meter_swap import resolve_swaps  # noqa: E402,F401

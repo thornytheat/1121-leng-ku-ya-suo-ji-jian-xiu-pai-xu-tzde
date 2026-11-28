@@ -57,6 +57,7 @@ class MeterReading:
     vibration: float
     defrost: bool
     revision: int
+    vibration_scale: str = 'mm/s'
 
 
 def parse(values: Mapping[str, Any]) -> MeterReading:
@@ -67,7 +68,8 @@ def parse(values: Mapping[str, Any]) -> MeterReading:
     reported = integer(values, 'reported', 0, 10000000, 'shift_meter.reported')
     pressure = number(values, 'pressure', 0, 3000, 'shift_meter.pressure')
     scale = text(values, 'scale', 'shift_meter.scale')
-    vibration = number(values, 'vibration', 0, 1000, 'shift_meter.vibration')
+    vibration = number(values, 'vibration', 0, 100000, 'shift_meter.vibration')
+    vibration_scale = text(values, 'vibration_scale', 'shift_meter.vibration_scale') if values.get('vibration_scale') is not None else 'mm/s'
     defrost = flag(values, 'defrost', 'shift_meter.defrost')
     revision = integer(values, 'revision', 1, 200, 'shift_meter.revision')
     return MeterReading(
@@ -79,4 +81,5 @@ def parse(values: Mapping[str, Any]) -> MeterReading:
         vibration=vibration,
         defrost=defrost,
         revision=revision,
+        vibration_scale=vibration_scale,
     )

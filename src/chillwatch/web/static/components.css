@@ -38,6 +38,12 @@ td {min-width:52px;max-width:160px;overflow-wrap:anywhere;}
 .record-link {background:none;color:var(--accent);border:0;text-decoration:underline;text-underline-offset:2px;padding:2px;text-align:left;}
 .record-details {display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:5px;margin:0;}
 .record-details dt {color:var(--muted);}
+.provenance-body {display:grid;gap:8px;}
+.provenance-body h3 {font-size:0.84rem;color:var(--muted);font-weight:600;margin:0;}
+.badge {display:inline-block;border-radius:3px;padding:0 5px;line-height:1.6;font-size:.76rem;border:1px solid var(--border);}
+.badge.verified {border-color:var(--accent);color:var(--accent);}
+.badge.review {border-color:var(--error);color:var(--error);}
+.badge.sealed {border-color:var(--muted);color:var(--muted);}
 .chart {padding:3px 0;overflow:hidden;}
 .chart svg {display:block;width:100%;height:auto;max-height:224px;}
 .chart-grid {stroke:var(--border);}

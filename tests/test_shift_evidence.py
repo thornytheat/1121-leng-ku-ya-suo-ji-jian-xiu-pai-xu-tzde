@@ -30,6 +30,10 @@ def test_all_meter_failures_account_for_an_input_without_duplication(station):
 
 def test_pipeline_reference_handoff_stays_before_all_in_score_rows(station):
     references = {row['unit']:row for row in station['stages'][1]['records']}
+    scored_units = {
+        point['unit'] for point in station['stages'][2]['records'] if point['score'] is not None
+    }
+    assert scored_units
     for point in station['stages'][2]['records']:
         fit = references[point['unit']]
         assert fit['window_start'] < fit['window_end'] < point['minute']
@@ -39,7 +43,9 @@ def test_pipeline_reference_handoff_stays_before_all_in_score_rows(station):
             assert 0 < point['score'] < 1
         else:
             assert not point['eligible']
-            assert point['reason'] in {'DEFROST_HOLD','NO_REFERENCE','DOMAIN_REVIEW'}
+            assert point['reason'] in {
+                'DEFROST_HOLD', 'NO_REFERENCE', 'DOMAIN_REVIEW', 'SWAP_BIAS_REVIEW',
+            }
 
 
 def test_alarm_episode_matches_persistence_at_the_handoff(station):

@@ -7,6 +7,8 @@ from statistics import median, quantiles
 import hashlib
 import json
 
+from ..scales import PRESSURE_FLOOR, VIBRATION_FLOOR
+
 
 def robust_summary(values, minimum_scale):
     if not values:
@@ -81,8 +83,8 @@ def calculate(records, *, cutoff, lookback=360, group_min=5):
             'basis': source,
             'history_points': len(partition),
             'unit_history_points': len(unit_history),
-            'pressure': robust_summary([row.pressure_kpa for row in partition], 12) if valid else None,
-            'vibration': robust_summary([row.vibration for row in partition], 0.08) if valid else None,
+            'pressure': robust_summary([row.pressure_kpa for row in partition], PRESSURE_FLOOR) if valid else None,
+            'vibration': robust_summary([row.vibration for row in partition], VIBRATION_FLOOR) if valid else None,
             'fit_id': baseline_identity(partition, cutoff, lookback, group_min),
             'window_start': cutoff - lookback,
             'window_end': cutoff,

@@ -25,6 +25,23 @@ def duty_period(minute):
     return '夜班实测'
 
 
+def meter_candidates(meters):
+    """把交接读数换算到训练同一把量尺后再进入异常评分。"""
+    rows = []
+    for row in meters['records']:
+        if row['status'] != 'accepted':
+            continue
+        rows.append({
+            'unit': row['unit'],
+            'minute': row['minute'],
+            'pressure_kpa': row['pressure_kpa'],
+            'vibration': row['vibration_mm_s'],
+            'vibration_scale': 'mm/s',
+            'defrost': row['defrost'],
+        })
+    return rows
+
+
 def derive_requests(work_list, signals, persistence):
     status = {row['unit']: row for row in persistence}
     unit_scores = {}
@@ -44,22 +61,42 @@ def derive_requests(work_list, signals, persistence):
     return requests
 
 
-def outcomes_table(work_rows, persistence):
+def outcomes_table(work_rows, persistence, signals):
     history = {row['unit']: row for row in persistence}
+    evidence = {}
+    for point in signals:
+        basis = point.get('evidence_basis')
+        if not basis:
+            continue
+        # 优先采用触发告警的读数证据；同优先级取更晚的读数。
+        rank = (1 if point['alarm'] else 0, point['minute'])
+        if point['unit'] not in evidence or rank >= evidence[point['unit']][0]:
+            evidence[point['unit']] = (rank, basis)
     result = []
     for work in work_rows:
         check = history.get(work['unit'], {})
+        basis = evidence.get(work['unit'], (None, None))[1]
         result.append({
             'unit': work['unit'],
             'rack': work['rack'],
             'risk': round(work['priority'], 1),
             'records': check.get('persisted', 0),
+            'review': len(check.get('review_minutes') or ()),
+            'evidence': EVIDENCE_LABELS.get(basis, '无读数'),
             'crew': work['crew'],
             'slot': f"{work['start']}–{work['end']}" if work['start'] is not None else '—',
             'status': work['state'],
             'reason': work['reason'],
         })
     return result
+
+
+EVIDENCE_LABELS = {
+    'REFERENCE_FIT': '仅参考基线',
+    'SWAP_BIAS_VERIFIED': '换表偏差已核验',
+    'REFERENCE_CHANNEL_WITH_SWAP_REVIEW': '参考通道确认·换表通道复核',
+    'SWAP_BIAS_REVIEW': '换表通道待核',
+}
 
 
 def alarm_curve(signals):
@@ -72,8 +109,10 @@ def run(capacity: int | None = None) -> dict:
     inputs = read_fixture()
     meters = shift_meter.evaluate(inputs['meter'], cutoff=HANDOFF)
     reference = duty_reference.evaluate(inputs['history'], cutoff=BASELINE_END)
-    candidates = [row for row in meters['records'] if row['status'] == 'accepted']
-    alarm = robust_alarm.evaluate(candidates, references=reference['records'])
+    candidates = meter_candidates(meters)
+    swaps = robust_alarm.resolve_swaps(inputs.get('meter_changes'), inputs.get('calibrations'), as_of=HANDOFF)
+    alarm = robust_alarm.evaluate(candidates, references=reference['records'], resolutions=swaps)
+    naive = robust_alarm.evaluate(candidates, references=reference['records'])['records']
     consecutive = persistence_filter.evaluate([
         dict(point, duty=duty_period(point['minute'])) for point in alarm['records']
     ])
@@ -82,11 +121,15 @@ def run(capacity: int | None = None) -> dict:
     review = shift_review.evaluate(inputs['closed'], as_of=HANDOFF)
     actions = Counter(row['state'] for row in queue['records'])
     faults = review['records'][0]
+    swap_rows = robust_alarm.swap_evidence_rows(swaps)
+    swap_samples = robust_alarm.swap_sample_rows(swaps)
+    swap_ledger = robust_alarm.swap_ledger_rows(swaps)
+    review_units = sum(bool(row.get('review_minutes')) for row in consecutive['records'])
     stages = [
         ('交接读数', f"交接前去重后保留 {len(candidates)} 笔；字段隔离 {meters['rejected_count']} 笔", meters),
         ('历史工况', f'训练只读取第 {BASELINE_END} 分钟前的非化霜工况', reference),
-        ('稳健异常', '按排气压力和轴承振动分解偏离，超训练域留待查表', alarm),
-        ('持续告警', '同一巡查窗口连续异常才能生成检修候选', consecutive),
+        ('稳健异常', '按排气压力和轴承振动分解偏离，换表通道按核验结论修正或转复核', alarm),
+        ('持续告警', '同一巡查窗口连续异常才能生成检修候选；未核实的换表读数只进复核', consecutive),
         ('停机排程', f"本班落实 {actions['已排检']} 张工单", queue),
         ('班次复盘', f"对账 {faults['verified']} 个已验修结果", review),
     ]
@@ -94,6 +137,10 @@ def run(capacity: int | None = None) -> dict:
         'reconciliation': {
             'sampling': shift_meter.audit_sampling(meters['records']),
             'reference_drift': duty_reference.compare_references(duty_reference.evaluate(inputs['history'], cutoff=BASELINE_END-90)['records'], reference['records']),
+            'meter_swap': swap_rows,
+            'meter_swap_samples': swap_samples,
+            'meter_swap_ledger': swap_ledger,
+            'meter_swap_counterfactual': robust_alarm.swap_counterfactual(naive, alarm['records']),
             'threshold_replay': robust_alarm.compare_operating_points(alarm['records']),
             'alarm_episodes': persistence_filter.extract_episodes([dict(point,duty=duty_period(point['minute'])) for point in alarm['records']]),
             'work_order_proof': maintenance_slots.reconcile_schedule(queue['records']),
@@ -103,12 +150,14 @@ def run(capacity: int | None = None) -> dict:
         'metrics': {
             '在册机组': len(queue['records']),
             '确认告警': sum(row['decision'] == 'CONFIRMED' for row in consecutive['records']),
+            '待复核': review_units,
             '本班停机': actions['已排检'],
             '候补工单': actions['候补'],
         },
         'columns': {'unit': '机组', 'rack': '冷区', 'risk': '峰值评分', 'records': '连续次数',
+                    'review': '复核读数', 'evidence': '告警证据',
                     'crew': '班组', 'slot': '停机分钟', 'status': '状态', 'reason': '处置依据'},
-        'rows': outcomes_table(queue['records'], consecutive['records']),
+        'rows': outcomes_table(queue['records'], consecutive['records'], alarm['records']),
         'series': list(alarm_curve(alarm['records'])),
         'stages': [{'title': title, 'summary': summary, 'records': result['records'], 'errors': result['errors']}
                    for title, summary, result in stages],
